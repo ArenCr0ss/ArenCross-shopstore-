@@ -175,7 +175,7 @@
         </div>
     </div>
 
-    <!-- PANEL ADMIN GENERAL COMPACTO (CON 3 FOTOS, TALLAS/MEDIDAS Y CONTROL DE AGOTADO) -->
+    <!-- PANEL ADMIN GENERAL COMPACTO (CON 3 FOTOS, TALLAS/MEDIDAS, BOTÓN UNIDADES Y CONTROL DE AGOTADO) -->
     <div id="admin-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-2 overflow-y-auto">
         <div class="bg-white rounded-xl w-full max-w-xs p-3 relative shadow-2xl my-auto text-xs max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-2 pb-1.5 border-b sticky top-0 bg-white z-10">
@@ -227,24 +227,56 @@
                     </div>
                 </div>
 
-                <!-- TALLAS / MEDIDAS DISPONIBLES Y TALLAS AGOTADAS -->
+                <!-- TALLAS / MEDIDAS DISPONIBLES, UNIDADES POR TALLA Y TALLAS AGOTADAS -->
                 <div class="bg-pink-50/60 p-2 rounded-lg border border-pink-100 space-y-1.5">
                     <div>
                         <label class="block font-bold text-gray-700 text-[11px]">Tallas / Medidas (separadas por coma)</label>
-                        <input type="text" id="prod-sizes" placeholder="Ej: CH, M, G, XG  ó  25, 26, 27" class="w-full border rounded px-2 py-1 text-xs bg-white">
-                        <div class="flex gap-1 mt-1">
-                            <button type="button" onclick="document.getElementById('prod-sizes').value='CH, M, G, XG'" class="text-[9px] bg-white border px-1.5 py-0.5 rounded font-semibold">Ropa (CH-XG)</button>
-                            <button type="button" onclick="document.getElementById('prod-sizes').value='25, 26, 27, 28'" class="text-[9px] bg-white border px-1.5 py-0.5 rounded font-semibold">Tenis (25-28)</button>
-                            <button type="button" onclick="document.getElementById('prod-sizes').value='Unitalla'" class="text-[9px] bg-white border px-1.5 py-0.5 rounded font-semibold">Unitalla</button>
+                        <input type="text" id="prod-sizes" placeholder="Ej: CH, M, G, XL  ó  25, 26, 27" class="w-full border rounded px-2 py-1 text-xs bg-white">
+                        <div class="flex items-center justify-between gap-1 mt-1">
+                            <div class="flex gap-1">
+                                <button type="button" onclick="document.getElementById('prod-sizes').value='CH, M, G, XL'" class="text-[9px] bg-white border px-1.5 py-0.5 rounded font-semibold">Ropa (CH-XL)</button>
+                                <button type="button" onclick="document.getElementById('prod-sizes').value='25, 26, 27, 28'" class="text-[9px] bg-white border px-1.5 py-0.5 rounded font-semibold">Tenis (25-28)</button>
+                                <button type="button" onclick="document.getElementById('prod-sizes').value='Unitalla'" class="text-[9px] bg-white border px-1.5 py-0.5 rounded font-semibold">Unitalla</button>
+                            </div>
+                            <button type="button" id="btn-toggle-units" onclick="toggleUnitsPanel()" class="text-[9px] bg-brand-dark text-white px-2 py-0.5 rounded font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-boxes-stacked text-brand-pink"></i> Unidades
+                            </button>
                         </div>
                     </div>
+
+                    <!-- PANEL DESPLEGABLE DE UNIDADES (CH, M, G, XL) -->
+                    <div id="units-stock-box" class="hidden bg-white border border-pink-200 rounded-lg p-2 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-brand-dark">Piezas por talla (CH, M, G, XL):</span>
+                            <span id="units-total-badge" class="text-[10px] font-black text-brand-pink bg-pink-50 px-1.5 py-0.5 rounded">Total: 0 pzas</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 text-center">
+                            <div>
+                                <label class="block text-[9px] font-bold text-gray-600">CH</label>
+                                <input type="number" min="0" id="unit-ch" oninput="syncUnitsSummary()" placeholder="0" class="w-full border rounded px-1 py-0.5 text-[11px] text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold text-gray-600">M</label>
+                                <input type="number" min="0" id="unit-m" oninput="syncUnitsSummary()" placeholder="0" class="w-full border rounded px-1 py-0.5 text-[11px] text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold text-gray-600">G</label>
+                                <input type="number" min="0" id="unit-g" oninput="syncUnitsSummary()" placeholder="0" class="w-full border rounded px-1 py-0.5 text-[11px] text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold text-gray-600">XL</label>
+                                <input type="number" min="0" id="unit-xl" oninput="syncUnitsSummary()" placeholder="0" class="w-full border rounded px-1 py-0.5 text-[11px] text-center">
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block font-bold text-gray-700 text-[11px]">Guía de Medidas (Opcional)</label>
                         <input type="text" id="prod-measurements" placeholder="Ej: CH: 48cm ancho · M: 51cm · G: 54cm" class="w-full border rounded px-2 py-1 text-xs bg-white">
                     </div>
                     <div>
                         <label class="block font-bold text-gray-700 text-[11px]">Tallas Agotadas (separadas por coma, opcional)</label>
-                        <input type="text" id="prod-soldout-sizes" placeholder="Ej: M, XG (dejar vacío si hay de todas)" class="w-full border rounded px-2 py-1 text-xs bg-white">
+                        <input type="text" id="prod-soldout-sizes" placeholder="Ej: M, XL (dejar vacío si hay de todas)" class="w-full border rounded px-2 py-1 text-xs bg-white">
                     </div>
                     <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
                         <input type="checkbox" id="prod-soldout" class="w-4 h-4 accent-red-600 rounded">
@@ -424,6 +456,28 @@
             if (!raw) return [];
             return String(raw).split(',').map(s => s.trim()).filter(Boolean);
         }
+
+        // BOTÓN UNIDADES: mostrar/ocultar campos CH, M, G, XL y sumar piezas
+        window.toggleUnitsPanel = function() {
+            const box = document.getElementById('units-stock-box');
+            if (box) box.classList.toggle('hidden');
+            syncUnitsSummary();
+        };
+
+        window.getUnitsObjectFromForm = function() {
+            const ch = Math.max(0, parseInt(document.getElementById('unit-ch')?.value || '0', 10) || 0);
+            const m  = Math.max(0, parseInt(document.getElementById('unit-m')?.value || '0', 10) || 0);
+            const g  = Math.max(0, parseInt(document.getElementById('unit-g')?.value || '0', 10) || 0);
+            const xl = Math.max(0, parseInt(document.getElementById('unit-xl')?.value || '0', 10) || 0);
+            return { CH: ch, M: m, G: g, XL: xl };
+        };
+
+        window.syncUnitsSummary = function() {
+            const u = getUnitsObjectFromForm();
+            const total = u.CH + u.M + u.G + u.XL;
+            const badge = document.getElementById('units-total-badge');
+            if (badge) badge.innerText = `Total: ${total} pzas`;
+        };
 
         // ESCUCHA EN TIEMPO REAL DEL CATÁLOGO INDIVIDUAL
         onSnapshot(productsCol, (snapshot) => {
@@ -703,6 +757,13 @@
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
             document.getElementById('prod-soldout').checked = false;
+            ['unit-ch', 'unit-m', 'unit-g', 'unit-xl'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const unitsBox = document.getElementById('units-stock-box');
+            if (unitsBox) unitsBox.classList.add('hidden');
+            syncUnitsSummary();
             [1, 2, 3].forEach(slot => {
                 document.getElementById(`prod-img-${slot}`).value = '';
                 const prev = document.getElementById(`img-preview-${slot}`);
@@ -763,6 +824,8 @@
 
             const sizes = parseSizesList(document.getElementById('prod-sizes').value);
             const soldOutSizes = parseSizesList(document.getElementById('prod-soldout-sizes').value);
+            const unitsBySize = getUnitsObjectFromForm();
+            const totalUnits = unitsBySize.CH + unitsBySize.M + unitsBySize.G + unitsBySize.XL;
 
             const productData = {
                 name: document.getElementById('prod-name').value.trim(),
@@ -771,6 +834,8 @@
                 img: mainImg,
                 images: imagesList,
                 sizes: sizes,
+                unitsBySize: unitsBySize,
+                totalUnits: totalUnits,
                 soldOutSizes: soldOutSizes,
                 measurements: document.getElementById('prod-measurements').value.trim(),
                 soldOut: document.getElementById('prod-soldout').checked,
@@ -807,6 +872,16 @@
                 document.getElementById('prod-soldout-sizes').value = parseSizesList(p.soldOutSizes).join(', ');
                 document.getElementById('prod-measurements').value = p.measurements || '';
                 document.getElementById('prod-soldout').checked = Boolean(p.soldOut);
+
+                const u = p.unitsBySize || {};
+                document.getElementById('unit-ch').value = u.CH ? u.CH : '';
+                document.getElementById('unit-m').value  = u.M  ? u.M  : '';
+                document.getElementById('unit-g').value  = u.G  ? u.G  : '';
+                document.getElementById('unit-xl').value = u.XL ? u.XL : '';
+                const hasUnits = Boolean(u.CH || u.M || u.G || u.XL);
+                const unitsBox = document.getElementById('units-stock-box');
+                if (unitsBox) unitsBox.classList.toggle('hidden', !hasUnits);
+                syncUnitsSummary();
 
                 const imgs = getProductImages(p);
                 [1, 2, 3].forEach((slot, idx) => {
