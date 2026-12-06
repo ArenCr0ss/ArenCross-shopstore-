@@ -24,7 +24,8 @@
     <!-- HEADER -->
     <header class="bg-brand-dark sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 cursor-pointer select-none" id="admin-trigger">
+            <!-- 1 clic: regresa al inicio ('Todo') · 3 clics: abre Admin -->
+            <div class="flex items-center gap-2 cursor-pointer select-none" id="admin-trigger" title="1 clic: Inicio · 3 clics: Admin">
                 <div class="bg-brand-pink text-white w-9 h-9 rounded-xl flex items-center justify-center font-black text-lg shadow-lg">A</div>
                 <div>
                     <h1 class="text-white font-black text-sm tracking-tight">Arencross<span class="text-brand-pink">-shopstore</span></h1>
@@ -62,34 +63,56 @@
             </span>
         </div>
 
-        <!-- BANNER EXCLUSIVO PAQUETES DE CAMISAS (SOLO EN 'TODO', NO SE AGREGA AL CARRITO, DIRECTO A WHATSAPP) -->
-        <section id="shirt-packages-banner" class="mb-4 bg-white rounded-2xl border border-pink-200 shadow-sm overflow-hidden">
-            <div class="p-3 bg-gradient-to-r from-brand-dark to-zinc-800 text-white flex items-center justify-between">
-                <div>
-                    <span id="pkg-badge-text" class="text-[10px] font-bold uppercase tracking-wider bg-brand-pink text-white px-2 py-0.5 rounded">Mayoreo y Paquetes</span>
-                    <h3 id="pkg-title-text" class="text-sm font-black mt-1">Paquetes de Camisas · Envío Nacional Incluido</h3>
+        <!-- CARRUSEL EXCLUSIVO DE 5 SECCIONES (SOLO EN 'TODO', DESLIZABLE O CON FLECHAS DENTRO DEL RECUADRO) -->
+        <section id="shirt-packages-banner" class="mb-4 bg-white rounded-2xl border border-pink-200 shadow-sm overflow-hidden select-none">
+            <!-- Cabecera con navegación por flechas e indicadores de las 5 secciones -->
+            <div class="p-3 bg-gradient-to-r from-brand-dark to-zinc-800 text-white flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="pkg-badge-text" class="text-[10px] font-bold uppercase tracking-wider bg-brand-pink text-white px-2 py-0.5 rounded">Ofertas Semanales</span>
+                        <span id="pkg-slide-indicator" class="text-[10px] text-gray-300 font-semibold">1 / 5 · Ofertas</span>
+                    </div>
+                    <h3 id="pkg-title-text" class="text-sm font-black mt-1 truncate">Ofertas y Promociones de la Semana</h3>
                 </div>
-                <i class="fa-solid fa-shirt text-brand-pink text-xl"></i>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="prevPackageSlide()" aria-label="Anterior" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" onclick="nextPackageSlide()" aria-label="Siguiente" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
             </div>
-            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                <!-- 3 clics/toques en esta imagen piden PIN Admin y abren el mini-editor exclusivo -->
-                <div id="package-cover-trigger" class="relative cursor-pointer select-none w-full" title="3 toques para editar imagen y textos (Admin)">
+
+            <!-- Pestañas / puntos rápidos de las 5 secciones -->
+            <div id="pkg-dots-bar" class="bg-zinc-900/95 px-3 py-1.5 flex items-center justify-between gap-1 overflow-x-auto hide-scrollbar border-b border-zinc-800">
+                <button type="button" onclick="goToPackageSlide(0)" class="pkg-dot-btn text-[10px] font-bold px-2 py-0.5 rounded bg-brand-pink text-white whitespace-nowrap">Ofertas</button>
+                <button type="button" onclick="goToPackageSlide(1)" class="pkg-dot-btn text-[10px] font-semibold px-2 py-0.5 rounded text-gray-300 hover:text-white whitespace-nowrap">Camisas</button>
+                <button type="button" onclick="goToPackageSlide(2)" class="pkg-dot-btn text-[10px] font-semibold px-2 py-0.5 rounded text-gray-300 hover:text-white whitespace-nowrap">Mallas Paq. 1</button>
+                <button type="button" onclick="goToPackageSlide(3)" class="pkg-dot-btn text-[10px] font-semibold px-2 py-0.5 rounded text-gray-300 hover:text-white whitespace-nowrap">Paquetes 2</button>
+                <button type="button" onclick="goToPackageSlide(4)" class="pkg-dot-btn text-[10px] font-semibold px-2 py-0.5 rounded text-gray-300 hover:text-white whitespace-nowrap">Paquetes 3</button>
+            </div>
+
+            <!-- Contenido deslizable exclusivamente dentro de este recuadro -->
+            <div id="package-carousel-body" class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center transition-opacity duration-150" style="touch-action: pan-y;">
+                <!-- 1 clic: Zoom · 3 clics/toques: PIN Admin y mini-editor de la sección activa -->
+                <div id="package-cover-trigger" class="relative cursor-pointer select-none w-full" title="1 toque: Zoom · 3 toques: Editar sección (Admin)">
                     <img id="package-cover-img"
-                         src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800"
-                         alt="Paquetes de Camisas"
+                         src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800"
+                         alt="Sección Exclusiva"
                          class="w-full h-auto rounded-xl border block">
                 </div>
                 <div class="space-y-2 text-xs">
-                    <p id="pkg-subtitle-text" class="font-bold text-brand-dark">Calidad Premium · Algodón Peinado Diseño Bordado 3D:</p>
-                    <div id="pkg-bullets-text" class="space-y-1 text-gray-600 text-[11px] whitespace-pre-line leading-relaxed">• Paquete 1 (3 pzas): $1,171 MXN ($340 c/u · Envío incluido)
-• Paquete 2 (6 pzas): $2,190 MXN ($320 c/u · Envío incluido)
-• Paquete 3 Mayoreo: 9 pzas ($3,050) o 12 pzas ($3,950 · $300 c/u)</div>
+                    <p id="pkg-subtitle-text" class="font-bold text-brand-dark">Promociones exclusivas por tiempo limitado:</p>
+                    <div id="pkg-bullets-text" class="space-y-1 text-gray-600 text-[11px] whitespace-pre-line leading-relaxed">• Descuentos especiales de la semana en prendas seleccionadas
+• Desliza hacia los lados o usa las flechas para ver Camisas y Paquetes
+• Consulta disponibilidad inmediata por WhatsApp</div>
                     <a id="btn-package-whatsapp"
-                       href="https://wa.me/15756548307?text=Hola%20Arencross-shopstore,%20quiero%20comprar%20un%20PAQUETE%20DE%20CAMISAS%20y%20consultar%20modelos%20disponibles."
+                       href="https://wa.me/15756548307?text=Hola%20Arencross-shopstore,%20quiero%20informaci%C3%B3n%20sobre%20las%20OFERTAS%20SEMANALES."
                        target="_blank"
                        class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 shadow">
                         <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span id="pkg-wa-btn-text">Comprar Paquete por WhatsApp</span>
+                        <span id="pkg-wa-btn-text">Aprovechar Oferta por WhatsApp</span>
                     </a>
                 </div>
             </div>
@@ -135,15 +158,15 @@
         </div>
     </div>
 
-    <!-- MINI-EDITOR EXCLUSIVO DE PAQUETES (ACTIVADO CON 3 TOQUES + PIN EN LA IMAGEN DE 'TODO') -->
+    <!-- MINI-EDITOR EXCLUSIVO DE CADA SECCIÓN DEL CARRUSEL (ACTIVADO CON 3 TOQUES + PIN) -->
     <div id="package-editor-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-2 overflow-y-auto">
         <div class="bg-white rounded-xl w-full max-w-xs p-3 relative shadow-2xl my-auto text-xs space-y-2">
             <div class="flex justify-between items-center pb-1.5 border-b">
-                <h3 class="font-black text-sm text-brand-dark"><i class="fa-solid fa-lock text-brand-pink"></i> Editar Paquetes (Todo)</h3>
+                <h3 id="pkg-editor-modal-title" class="font-black text-sm text-brand-dark"><i class="fa-solid fa-lock text-brand-pink"></i> Editar Sección</h3>
                 <button type="button" onclick="closePackageEditorModal()" class="text-gray-500 font-bold text-base px-2">✕</button>
             </div>
             <div>
-                <label class="block font-bold text-gray-700 text-[11px]">Imagen de Paquetes (Cámara, Galería o Link)</label>
+                <label class="block font-bold text-gray-700 text-[11px]">Imagen de esta sección (Cámara, Galería o Link)</label>
                 <input type="file" id="pkg-file-input" accept="image/*" onchange="convertPackageImageFile(this)" class="w-full text-[11px] mb-1">
                 <input type="text" id="pkg-url-input" placeholder="Se llenará al subir foto o pega link" class="w-full border rounded px-2 py-1 text-[11px]">
                 <img id="pkg-img-preview" class="hidden w-20 h-20 object-contain bg-slate-100 rounded mt-1 border">
@@ -161,7 +184,7 @@
                 <input type="text" id="pkg-subtitle-input" class="w-full border rounded px-2 py-1 text-xs">
             </div>
             <div>
-                <label class="block font-bold text-gray-700 text-[11px]">Precios / Detalles de Paquetes</label>
+                <label class="block font-bold text-gray-700 text-[11px]">Precios / Detalles</label>
                 <textarea id="pkg-bullets-input" rows="3" class="w-full border rounded px-2 py-1 text-xs"></textarea>
             </div>
             <div>
@@ -357,8 +380,178 @@
         }
         const db = getFirestore(app);
         const productsCol = collection(db, "productos");
-        const packageConfigDoc = doc(db, "config", "paquetes_camisas");
         const CART_STORAGE_KEY = "arencross_shopstore_cart_v1";
+        const WHATSAPP_NUMBER = '15756548307';
+        const ADMIN_PIN = '1234';
+
+        // =====================================================================
+        // 5 SECCIONES DEL CARRUSEL EXCLUSIVO (ORDEN EXACTO SOLICITADO)
+        // =====================================================================
+        const PACKAGE_SECTIONS_DEFAULT = [
+            {
+                key: 'ofertas',
+                docId: 'ofertas_semanales',
+                tabName: 'Ofertas',
+                imageUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800',
+                badge: 'Ofertas Semanales',
+                title: 'Ofertas y Promociones de la Semana',
+                subtitle: 'Promociones exclusivas por tiempo limitado:',
+                bullets: '• Descuentos especiales de la semana en prendas seleccionadas\n• Desliza hacia los lados o usa las flechas para ver Camisas y Paquetes\n• Consulta disponibilidad inmediata por WhatsApp',
+                waButtonText: 'Aprovechar Oferta por WhatsApp',
+                waPrefill: 'Hola Arencross-shopstore, quiero información sobre las OFERTAS SEMANALES.'
+            },
+            {
+                key: 'camisas',
+                docId: 'paquetes_camisas', // Conserva el mismo documento existente de Camisas en Firestore
+                tabName: 'Camisas',
+                imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800',
+                badge: 'Mayoreo y Paquetes',
+                title: 'Paquetes de Camisas · Envío Nacional Incluido',
+                subtitle: 'Calidad Premium · Algodón Peinado Diseño Bordado 3D:',
+                bullets: '• Paquete 1 (3 pzas): $1,171 MXN ($340 c/u · Envío incluido)\n• Paquete 2 (6 pzas): $2,190 MXN ($320 c/u · Envío incluido)\n• Paquete 3 Mayoreo: 9 pzas ($3,050) o 12 pzas ($3,950 · $300 c/u)',
+                waButtonText: 'Comprar Paquete por WhatsApp',
+                waPrefill: 'Hola Arencross-shopstore, quiero comprar un PAQUETE DE CAMISAS y consultar modelos disponibles.'
+            },
+            {
+                key: 'mallas_1',
+                docId: 'paquetes_mallas_1',
+                tabName: 'Mallas Paq. 1',
+                imageUrl: 'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=800',
+                badge: 'Mallas · Paquete 1',
+                title: 'Paquete 1 de Mallas Deportivas · Envío Incluido',
+                subtitle: 'Alta compresión, corte colombiano y telas premium:',
+                bullets: '• Surtido de tallas y colores de temporada\n• Ideal para uso personal o iniciar reventa\n• Consulta precios y disponibilidad por WhatsApp',
+                waButtonText: 'Pedir Mallas Paquete 1 por WhatsApp',
+                waPrefill: 'Hola Arencross-shopstore, quiero información sobre MALLAS PAQUETE 1.'
+            },
+            {
+                key: 'paquetes_2',
+                docId: 'paquetes_seccion_2',
+                tabName: 'Paquetes 2',
+                imageUrl: 'https://images.unsplash.com/photo-1556906781-9a412961c28c?w=800',
+                badge: 'Paquetes 2',
+                title: 'Paquetes 2 · Surtido Especial y Mayoreo',
+                subtitle: 'Combina modelos seleccionados con precio preferencial:',
+                bullets: '• Paquete armado para mayor margen de ganancia\n• Tallas variadas listas para envío nacional\n• Escríbenos para ver los modelos incluidos',
+                waButtonText: 'Consultar Paquetes 2 por WhatsApp',
+                waPrefill: 'Hola Arencross-shopstore, quiero consultar disponibilidad de PAQUETES 2.'
+            },
+            {
+                key: 'paquetes_3',
+                docId: 'paquetes_seccion_3',
+                tabName: 'Paquetes 3',
+                imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
+                badge: 'Paquetes 3',
+                title: 'Paquetes 3 · Lotes de Emprendimiento',
+                subtitle: 'Lotes completos para negocio o pedidos especiales:',
+                bullets: '• Precios especiales por volumen\n• Envío seguro a todo México\n• Cotiza tu lote directo por WhatsApp',
+                waButtonText: 'Consultar Paquetes 3 por WhatsApp',
+                waPrefill: 'Hola Arencross-shopstore, quiero consultar disponibilidad de PAQUETES 3.'
+            }
+        ];
+
+        let packageSlides = PACKAGE_SECTIONS_DEFAULT.map(item => ({ ...item }));
+        let currentPackageSlideIndex = 0;
+
+        function renderActivePackageSlide() {
+            const slide = packageSlides[currentPackageSlideIndex] || packageSlides[0];
+            if (!slide) return;
+
+            document.getElementById('package-cover-img').src = slide.imageUrl;
+            document.getElementById('pkg-badge-text').innerText = slide.badge;
+            document.getElementById('pkg-title-text').innerText = slide.title;
+            document.getElementById('pkg-subtitle-text').innerText = slide.subtitle;
+            document.getElementById('pkg-bullets-text').innerText = slide.bullets;
+            document.getElementById('pkg-wa-btn-text').innerText = slide.waButtonText;
+
+            const waText = slide.waPrefill || `Hola Arencross-shopstore, me interesa: ${slide.title}`;
+            document.getElementById('btn-package-whatsapp').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+
+            const ind = document.getElementById('pkg-slide-indicator');
+            if (ind) {
+                ind.innerText = `${currentPackageSlideIndex + 1} / ${packageSlides.length} · ${slide.tabName}`;
+            }
+
+            document.querySelectorAll('.pkg-dot-btn').forEach((btn, idx) => {
+                btn.className = idx === currentPackageSlideIndex
+                    ? 'pkg-dot-btn text-[10px] font-bold px-2 py-0.5 rounded bg-brand-pink text-white whitespace-nowrap'
+                    : 'pkg-dot-btn text-[10px] font-semibold px-2 py-0.5 rounded text-gray-300 hover:text-white whitespace-nowrap';
+            });
+        }
+
+        window.goToPackageSlide = function(idx) {
+            const total = packageSlides.length;
+            currentPackageSlideIndex = ((idx % total) + total) % total;
+            renderActivePackageSlide();
+        };
+
+        window.nextPackageSlide = function() {
+            goToPackageSlide(currentPackageSlideIndex + 1);
+        };
+
+        window.prevPackageSlide = function() {
+            goToPackageSlide(currentPackageSlideIndex - 1);
+        };
+
+        // Deslizamiento táctil exclusivamente dentro del recuadro del carrusel
+        (function initPackageCarouselSwipe() {
+            const bannerEl = document.getElementById('shirt-packages-banner');
+            if (!bannerEl) return;
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let trackingSwipe = false;
+
+            bannerEl.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) {
+                    trackingSwipe = false;
+                    return;
+                }
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                trackingSwipe = true;
+            }, { passive: true });
+
+            bannerEl.addEventListener('touchend', (e) => {
+                if (!trackingSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
+                trackingSwipe = false;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                // Solo dispara cambio de slide si el gesto horizontal es claro y mayor que el vertical
+                if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    if (dx < 0) {
+                        nextPackageSlide();
+                    } else {
+                        prevPackageSlide();
+                    }
+                }
+            }, { passive: true });
+        })();
+
+        // Escucha en tiempo real de las 5 secciones del carrusel en Firestore
+        packageSlides.forEach((slide, idx) => {
+            const ref = doc(db, "config", slide.docId);
+            onSnapshot(ref, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data() || {};
+                    packageSlides[idx] = {
+                        ...packageSlides[idx],
+                        imageUrl: data.imageUrl || packageSlides[idx].imageUrl,
+                        badge: data.badge || packageSlides[idx].badge,
+                        title: data.title || packageSlides[idx].title,
+                        subtitle: data.subtitle || packageSlides[idx].subtitle,
+                        bullets: data.bullets || packageSlides[idx].bullets,
+                        waButtonText: data.waButtonText || packageSlides[idx].waButtonText
+                    };
+                    if (idx === currentPackageSlideIndex) {
+                        renderActivePackageSlide();
+                    }
+                }
+            }, (error) => {
+                console.warn(`No se pudo leer config de ${slide.docId}:`, error);
+            });
+        });
+
+        renderActivePackageSlide();
 
         function loadPersistedCart() {
             try {
@@ -440,9 +633,6 @@
             }
         });
 
-        const WHATSAPP_NUMBER = '15756548307';
-        const ADMIN_PIN = '1234';
-
         // Helper para obtener hasta 3 imágenes limpias del producto (compatible con productos antiguos de 1 foto)
         function getProductImages(p) {
             if (Array.isArray(p.images) && p.images.length > 0) {
@@ -492,37 +682,40 @@
             document.getElementById('sync-status').innerHTML = `<span class="text-red-500">Revisa reglas de Firestore</span>`;
         });
 
-        // ESCUCHA EN TIEMPO REAL DE LA PORTADA Y TEXTOS DE PAQUETES (PESTAÑA 'TODO')
-        function applyPackageConfigToDom(data = {}) {
-            if (data.imageUrl) document.getElementById('package-cover-img').src = data.imageUrl;
-            if (data.badge) document.getElementById('pkg-badge-text').innerText = data.badge;
-            if (data.title) document.getElementById('pkg-title-text').innerText = data.title;
-            if (data.subtitle) document.getElementById('pkg-subtitle-text').innerText = data.subtitle;
-            if (data.bullets) document.getElementById('pkg-bullets-text').innerText = data.bullets;
-            if (data.waButtonText) document.getElementById('pkg-wa-btn-text').innerText = data.waButtonText;
-        }
-
-        onSnapshot(packageConfigDoc, (docSnap) => {
-            if (docSnap.exists()) {
-                applyPackageConfigToDom(docSnap.data());
+        // FUNCIÓN DE ATAJO PARA VOLVER DIRECTO AL INICIO CON 1 CLIC EN EL LOGO SUPERIOR
+        window.goHomeTop = function() {
+            const searchInp = document.getElementById('search-input');
+            if (searchInp && searchInp.value) {
+                searchInp.value = '';
             }
-        }, (error) => {
-            console.warn("No se pudo leer config de paquetes:", error);
-        });
+            closeFullscreenImage();
+            closeProductModal();
+            const cartModal = document.getElementById('cart-modal');
+            if (cartModal) cartModal.classList.add('hidden');
+            filterCategory('todos');
+            goToPackageSlide(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
 
-        // 3 CLICS EN LOGO -> ADMIN GENERAL
+        // 1 CLIC EN LOGO -> REGRESA DIRECTO AL INICIO · 3 CLICS EN LOGO -> ADMIN GENERAL
         let clickCount = 0;
+        let headerClickTimer = null;
         document.getElementById('admin-trigger').addEventListener('click', () => {
             clickCount++;
+            clearTimeout(headerClickTimer);
             if (clickCount >= 3) {
                 clickCount = 0;
                 let pin = prompt("PIN Administrador:");
                 if (pin === ADMIN_PIN) openAdminPanel();
+            } else {
+                headerClickTimer = setTimeout(() => {
+                    clickCount = 0;
+                    goHomeTop();
+                }, 260);
             }
-            setTimeout(() => { clickCount = 0; }, 1000);
         });
 
-        // 1 CLIC EN IMAGEN DEL PAQUETE -> ABRE ZOOM; 3 CLICS -> PIN ADMIN Y MINI-EDITOR EXCLUSIVO DE PAQUETES
+        // 1 CLIC EN IMAGEN DEL CARRUSEL -> ABRE ZOOM; 3 CLICS -> PIN ADMIN Y MINI-EDITOR DE ESA SECCIÓN
         let pkgClickCount = 0;
         let pkgClickTimer = null;
         document.getElementById('package-cover-trigger').addEventListener('click', (e) => {
@@ -532,7 +725,8 @@
             clearTimeout(pkgClickTimer);
             if (pkgClickCount >= 3) {
                 pkgClickCount = 0;
-                const pin = prompt("PIN Administrador para editar Paquetes:");
+                const slide = packageSlides[currentPackageSlideIndex] || packageSlides[0];
+                const pin = prompt(`PIN Administrador para editar "${slide.tabName}":`);
                 if (pin === ADMIN_PIN) {
                     openPackageEditorModal();
                 } else if (pin !== null) {
@@ -554,18 +748,24 @@
         };
 
         window.openPackageEditorModal = function() {
-            const currentImg = document.getElementById('package-cover-img').src;
+            const slide = packageSlides[currentPackageSlideIndex] || packageSlides[0];
+            const modalTitle = document.getElementById('pkg-editor-modal-title');
+            if (modalTitle) {
+                modalTitle.innerHTML = `<i class="fa-solid fa-lock text-brand-pink"></i> Editar: ${slide.tabName}`;
+            }
+
+            const currentImg = slide.imageUrl || document.getElementById('package-cover-img').src;
             document.getElementById('pkg-file-input').value = '';
             document.getElementById('pkg-url-input').value = currentImg;
             const prev = document.getElementById('pkg-img-preview');
             prev.src = currentImg;
             prev.classList.remove('hidden');
 
-            document.getElementById('pkg-badge-input').value = document.getElementById('pkg-badge-text').innerText.trim();
-            document.getElementById('pkg-title-input').value = document.getElementById('pkg-title-text').innerText.trim();
-            document.getElementById('pkg-subtitle-input').value = document.getElementById('pkg-subtitle-text').innerText.trim();
-            document.getElementById('pkg-bullets-input').value = document.getElementById('pkg-bullets-text').innerText;
-            document.getElementById('pkg-wa-btn-input').value = document.getElementById('pkg-wa-btn-text').innerText.trim();
+            document.getElementById('pkg-badge-input').value = slide.badge;
+            document.getElementById('pkg-title-input').value = slide.title;
+            document.getElementById('pkg-subtitle-input').value = slide.subtitle;
+            document.getElementById('pkg-bullets-input').value = slide.bullets;
+            document.getElementById('pkg-wa-btn-input').value = slide.waButtonText;
 
             document.getElementById('package-editor-modal').classList.remove('hidden');
             pushNavState('package-editor');
@@ -604,8 +804,11 @@
             btn.disabled = true;
             btn.innerText = "Guardando...";
 
+            const idx = currentPackageSlideIndex;
+            const slide = packageSlides[idx] || packageSlides[0];
+
             const payload = {
-                imageUrl: document.getElementById('pkg-url-input').value.trim() || document.getElementById('package-cover-img').src,
+                imageUrl: document.getElementById('pkg-url-input').value.trim() || slide.imageUrl,
                 badge: document.getElementById('pkg-badge-input').value.trim(),
                 title: document.getElementById('pkg-title-input').value.trim(),
                 subtitle: document.getElementById('pkg-subtitle-input').value.trim(),
@@ -614,11 +817,12 @@
                 updatedAt: Date.now()
             };
 
-            applyPackageConfigToDom(payload);
+            packageSlides[idx] = { ...slide, ...payload };
+            renderActivePackageSlide();
 
             try {
-                await setDoc(packageConfigDoc, payload, { merge: true });
-                alert("¡Sección de Paquetes actualizada para todos!");
+                await setDoc(doc(db, "config", slide.docId), payload, { merge: true });
+                alert(`¡Sección "${slide.tabName}" actualizada para todos!`);
                 closePackageEditorModal();
             } catch (err) {
                 console.error(err);
@@ -631,7 +835,7 @@
 
         function applyCurrentFilter() {
             const q = document.getElementById('search-input').value.toLowerCase();
-            // El cuadro de paquetes SOLO se muestra en la pestaña 'Todo' y sin búsqueda activa
+            // El cuadro exclusivo SOLO se muestra en la pestaña 'Todo' y sin búsqueda activa
             const pkgBanner = document.getElementById('shirt-packages-banner');
             if (pkgBanner) {
                 pkgBanner.classList.toggle('hidden', !(currentCategory === 'todos' && !q));
