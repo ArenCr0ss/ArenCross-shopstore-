@@ -371,6 +371,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
         import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCN8ziVdOWwQOEBUscocMJZ8nwrEKgq5_k",
@@ -382,6 +383,8 @@
             measurementId: "G-NTKKRGGL5G"
         };
 
+        const CLAVE_VAPID_FCM = "BAYLK1Zrs2pMD8FQq4ZIaovA2PN0_pdM1hsTFjWPt4bLkwxWFDXebKaRHGikG8E111rBcjm_0qaqPWXP2-zEdyA";
+
         const app = initializeApp(firebaseConfig);
         if (location.protocol !== "file:") {
             try { getAnalytics(app); } catch (e) {}
@@ -391,6 +394,55 @@
         const CART_STORAGE_KEY = "arencross_shopstore_cart_v1";
         const WHATSAPP_NUMBER = '15756548307';
         const ADMIN_PIN = '1234';
+
+        let messagingTienda = null;
+        let fcmListenerActivo = false;
+
+        async function registrarTokenTiendaFcm(motivo = "inicio", detalle = "") {
+            try {
+                if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+                const permiso = await Notification.requestPermission();
+                if (permiso !== "granted") return;
+
+                const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+                messagingTienda = messagingTienda || getMessaging(app);
+
+                const token = await getToken(messagingTienda, {
+                    vapidKey: CLAVE_VAPID_FCM,
+                    serviceWorkerRegistration: swReg
+                });
+
+                if (!token) return;
+
+                await setDoc(
+                    doc(db, "fcm_tokens", token),
+                    {
+                        token,
+                        origen: "tienda_arencross",
+                        ultimoMotivo: motivo,
+                        ultimoDetalle: detalle,
+                        actualizadoEn: Date.now(),
+                        fecha: new Date().toLocaleString("es-MX")
+                    },
+                    { merge: true }
+                );
+
+                if (!fcmListenerActivo) {
+                    fcmListenerActivo = true;
+                    onMessage(messagingTienda, (payload) => {
+                        const titulo = payload.notification?.title || "Arencross-shopstore";
+                        const cuerpo = payload.notification?.body || "Nuevo aviso en la tienda.";
+                        if (Notification.permission === "granted") {
+                            new Notification(titulo, { body: cuerpo });
+                        }
+                    });
+                }
+            } catch (err) {
+                console.warn("Aviso push FCM en tienda:", err);
+            }
+        }
+
+        registrarTokenTiendaFcm("carga_tienda");
 
         // =====================================================================
         // 5 SECCIONES DEL CARRUSEL EXCLUSIVO (ORDEN EXACTO SOLICITADO)
@@ -1015,6 +1067,7 @@
         window.toggleQuickSoldOut = async function(id, nextSoldOutState) {
             try {
                 await updateDoc(doc(db, "productos", id), { soldOut: nextSoldOutState });
+                await registrarTokenTiendaFcm("estado_agotado", `${id} -> ${nextSoldOutState ? "AGOTADO" : "ACTIVO"}`);
             } catch (err) {
                 alert("No se pudo actualizar el estado: " + err.message);
             }
@@ -1051,15 +1104,18 @@
                 soldOutSizes: soldOutSizes,
                 measurements: document.getElementById('prod-measurements').value.trim(),
                 soldOut: document.getElementById('prod-soldout').checked,
-                desc: document.getElementById('prod-desc').value.trim()
+                desc: document.getElementById('prod-desc').value.trim(),
+                updatedAt: Date.now()
             };
 
             try {
                 if (id) {
                     await updateDoc(doc(db, "productos", id), productData);
+                    await registrarTokenTiendaFcm("producto_actualizado", `${productData.name} ($${productData.price} MXN)`);
                     alert("¡Producto modificado para todos!");
                 } else {
                     await addDoc(productsCol, productData);
+                    await registrarTokenTiendaFcm("producto_nuevo", `${productData.name} ($${productData.price} MXN)`);
                     alert("¡Producto publicado para todos!");
                 }
                 resetForm();
