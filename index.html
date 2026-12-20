@@ -139,7 +139,7 @@
         <i class="fa-brands fa-whatsapp"></i>
     </a>
 
-    <!-- MODAL PRODUCTO INDIVIDUAL (GALERÍA 3 FOTOS + ZOOM COMPLETO + TALLAS/MEDIDAS + AGOTADO) -->
+    <!-- MODAL PRODUCTO INDIVIDUAL (GALERÍA 3 FOTOS + ZOOM COMPLETO + TALLAS/MEDIDAS + AGOTADO + PROMO) -->
     <div id="product-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-sm w-full p-4 relative shadow-2xl my-auto">
             <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 text-gray-600 bg-gray-100 w-7 h-7 rounded-full font-bold">✕</button>
@@ -206,7 +206,7 @@
         </div>
     </div>
 
-    <!-- PANEL ADMIN GENERAL COMPACTO (CON 3 FOTOS, TALLAS/MEDIDAS, BOTÓN UNIDADES Y CONTROL DE AGOTADO) -->
+    <!-- PANEL ADMIN GENERAL COMPACTO (CON 3 FOTOS, TALLAS/MEDIDAS, BOTÓN UNIDADES, AGOTADO Y $ PROMO) -->
     <div id="admin-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-2 overflow-y-auto">
         <div class="bg-white rounded-xl w-full max-w-xs p-3 relative shadow-2xl my-auto text-xs max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-2 pb-1.5 border-b sticky top-0 bg-white z-10">
@@ -230,8 +230,23 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-bold text-gray-700 text-[11px]">Precio ($ MXN)</label>
-                        <input type="number" id="prod-price" required class="w-full border rounded px-2 py-1 text-xs">
+                        <label class="block font-bold text-gray-700 text-[11px]">Precio Normal ($ MXN)</label>
+                        <input type="number" id="prod-price" oninput="updatePromoPreviewBadge()" required class="w-full border rounded px-2 py-1 text-xs">
+                    </div>
+                </div>
+
+                <!-- BOTÓN / CONTROL DE PRECIO DE PROMOCIÓN ($ PROMO) -->
+                <div class="bg-rose-50 p-2 rounded-lg border border-rose-200 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="prod-promo-active" onchange="togglePromoInputBox()" class="w-4 h-4 accent-brand-pink rounded">
+                            <span class="font-black text-brand-pink text-[11px]"><i class="fa-solid fa-tag"></i> Activar Precio $ PROMO</span>
+                        </label>
+                        <span id="promo-discount-preview" class="hidden text-[9px] font-black bg-red-600 text-white px-1.5 py-0.5 rounded-full">0%</span>
+                    </div>
+                    <div id="promo-price-box" class="hidden">
+                        <label class="block font-bold text-gray-700 text-[10px] mb-0.5">Precio de Promoción ($ MXN) — El normal se tachará automáticamente:</label>
+                        <input type="number" id="prod-promo-price" oninput="updatePromoPreviewBadge()" placeholder="Ej: 299" class="w-full border border-rose-300 rounded px-2 py-1 text-xs bg-white font-bold text-red-600">
                     </div>
                 </div>
 
@@ -445,6 +460,48 @@
         registrarTokenTiendaFcm("carga_tienda");
 
         // =====================================================================
+        // HELPERS DE PRECIO DE PROMOCIÓN ($ PROMO) Y % DESCUENTO AUTOMÁTICO
+        // =====================================================================
+        function hasValidPromo(p) {
+            const normal = Number(p.price) || 0;
+            const promo = Number(p.promoPrice) || 0;
+            return Boolean(p.promoActive) && promo > 0 && promo < normal;
+        }
+
+        function getEffectivePrice(p) {
+            return hasValidPromo(p) ? Number(p.promoPrice) : Number(p.price);
+        }
+
+        function getDiscountPercent(p) {
+            if (!hasValidPromo(p)) return 0;
+            const normal = Number(p.price);
+            const promo = Number(p.promoPrice);
+            return Math.round(((normal - promo) / normal) * 100);
+        }
+
+        window.togglePromoInputBox = function() {
+            const active = document.getElementById('prod-promo-active').checked;
+            const box = document.getElementById('promo-price-box');
+            if (box) box.classList.toggle('hidden', !active);
+            updatePromoPreviewBadge();
+        };
+
+        window.updatePromoPreviewBadge = function() {
+            const active = document.getElementById('prod-promo-active')?.checked;
+            const normal = parseFloat(document.getElementById('prod-price')?.value || '0');
+            const promo = parseFloat(document.getElementById('prod-promo-price')?.value || '0');
+            const badge = document.getElementById('promo-discount-preview');
+            if (!badge) return;
+            if (active && normal > 0 && promo > 0 && promo < normal) {
+                const pct = Math.round(((normal - promo) / normal) * 100);
+                badge.innerText = `-${pct}% OFF`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        };
+
+        // =====================================================================
         // 5 SECCIONES DEL CARRUSEL EXCLUSIVO (ORDEN EXACTO SOLICITADO)
         // =====================================================================
         const PACKAGE_SECTIONS_DEFAULT = [
@@ -462,7 +519,7 @@
             },
             {
                 key: 'camisas',
-                docId: 'paquetes_camisas', // Conserva el mismo documento existente de Camisas en Firestore
+                docId: 'paquetes_camisas',
                 tabName: 'Camisas',
                 imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800',
                 badge: 'Mayoreo y Paquetes',
@@ -553,7 +610,6 @@
             goToPackageSlide(currentPackageSlideIndex - 1);
         };
 
-        // Deslizamiento táctil exclusivamente dentro del recuadro del carrusel
         (function initPackageCarouselSwipe() {
             const bannerEl = document.getElementById('shirt-packages-banner');
             if (!bannerEl) return;
@@ -576,18 +632,13 @@
                 trackingSwipe = false;
                 const dx = e.changedTouches[0].clientX - touchStartX;
                 const dy = e.changedTouches[0].clientY - touchStartY;
-                // Solo dispara cambio de slide si el gesto horizontal es claro y mayor que el vertical
                 if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-                    if (dx < 0) {
-                        nextPackageSlide();
-                    } else {
-                        prevPackageSlide();
-                    }
+                    if (dx < 0) nextPackageSlide();
+                    else prevPackageSlide();
                 }
             }, { passive: true });
         })();
 
-        // Escucha en tiempo real de las 5 secciones del carrusel en Firestore
         packageSlides.forEach((slide, idx) => {
             const ref = doc(db, "config", slide.docId);
             onSnapshot(ref, (docSnap) => {
@@ -602,9 +653,7 @@
                         bullets: data.bullets || packageSlides[idx].bullets,
                         waButtonText: data.waButtonText || packageSlides[idx].waButtonText
                     };
-                    if (idx === currentPackageSlideIndex) {
-                        renderActivePackageSlide();
-                    }
+                    if (idx === currentPackageSlideIndex) renderActivePackageSlide();
                 }
             }, (error) => {
                 console.warn(`No se pudo leer config de ${slide.docId}:`, error);
@@ -693,7 +742,6 @@
             }
         });
 
-        // Helper para obtener hasta 3 imágenes limpias del producto (compatible con productos antiguos de 1 foto)
         function getProductImages(p) {
             if (Array.isArray(p.images) && p.images.length > 0) {
                 return p.images.filter(Boolean).slice(0, 3);
@@ -707,7 +755,6 @@
             return String(raw).split(',').map(s => s.trim()).filter(Boolean);
         }
 
-        // BOTÓN UNIDADES: mostrar/ocultar campos CH, M, G, XL y sumar piezas
         window.toggleUnitsPanel = function() {
             const box = document.getElementById('units-stock-box');
             if (box) box.classList.toggle('hidden');
@@ -729,7 +776,6 @@
             if (badge) badge.innerText = `Total: ${total} pzas`;
         };
 
-        // ESCUCHA EN TIEMPO REAL DEL CATÁLOGO INDIVIDUAL
         onSnapshot(productsCol, (snapshot) => {
             products = snapshot.docs.map(docSnap => ({
                 id: docSnap.id,
@@ -742,12 +788,9 @@
             document.getElementById('sync-status').innerHTML = `<span class="text-red-500">Revisa reglas de Firestore</span>`;
         });
 
-        // FUNCIÓN DE ATAJO PARA VOLVER DIRECTO AL INICIO CON 1 CLIC EN EL LOGO SUPERIOR
         window.goHomeTop = function() {
             const searchInp = document.getElementById('search-input');
-            if (searchInp && searchInp.value) {
-                searchInp.value = '';
-            }
+            if (searchInp && searchInp.value) searchInp.value = '';
             closeFullscreenImage();
             closeProductModal();
             const cartModal = document.getElementById('cart-modal');
@@ -757,7 +800,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        // 1 CLIC EN LOGO -> REGRESA DIRECTO AL INICIO · 3 CLICS EN LOGO -> ADMIN GENERAL
         let clickCount = 0;
         let headerClickTimer = null;
         document.getElementById('admin-trigger').addEventListener('click', () => {
@@ -775,7 +817,6 @@
             }
         });
 
-        // 1 CLIC EN IMAGEN DEL CARRUSEL -> ABRE ZOOM; 3 CLICS -> PIN ADMIN Y MINI-EDITOR DE ESA SECCIÓN
         let pkgClickCount = 0;
         let pkgClickTimer = null;
         document.getElementById('package-cover-trigger').addEventListener('click', (e) => {
@@ -787,11 +828,8 @@
                 pkgClickCount = 0;
                 const slide = packageSlides[currentPackageSlideIndex] || packageSlides[0];
                 const pin = prompt(`PIN Administrador para editar "${slide.tabName}":`);
-                if (pin === ADMIN_PIN) {
-                    openPackageEditorModal();
-                } else if (pin !== null) {
-                    alert("PIN incorrecto.");
-                }
+                if (pin === ADMIN_PIN) openPackageEditorModal();
+                else if (pin !== null) alert("PIN incorrecto.");
             } else {
                 pkgClickTimer = setTimeout(() => {
                     pkgClickCount = 0;
@@ -895,7 +933,6 @@
 
         function applyCurrentFilter() {
             const q = document.getElementById('search-input').value.toLowerCase();
-            // El cuadro exclusivo SOLO se muestra en la pestaña 'Todo' y sin búsqueda activa
             const pkgBanner = document.getElementById('shirt-packages-banner');
             if (pkgBanner) {
                 pkgBanner.classList.toggle('hidden', !(currentCategory === 'todos' && !q));
@@ -922,8 +959,15 @@
                 const allSizesSoldOut = sizes.length > 0 && sizes.every(s => soldOutSizes.includes(s.toUpperCase()));
                 const isSoldOut = Boolean(p.soldOut) || allSizesSoldOut;
 
+                const isPromo = hasValidPromo(p);
+                const discountPct = getDiscountPercent(p);
+
                 const sizesBadgeHtml = sizes.length > 0
                     ? `<p class="text-[10px] text-gray-500 mt-0.5 truncate">Tallas: <span class="font-semibold text-gray-700">${sizes.join(', ')}</span></p>`
+                    : '';
+
+                const promoBadgeHtml = isPromo
+                    ? `<span class="absolute top-1.5 left-1.5 bg-gradient-to-r from-red-600 to-brand-pink text-white text-[9px] font-black uppercase px-1.5 py-0.5 rounded shadow-md">$ PROMO -${discountPct}%</span>`
                     : '';
 
                 const photosBadgeHtml = imgs.length > 1
@@ -934,6 +978,13 @@
                     ? `<div class="absolute inset-0 bg-black/55 flex items-center justify-center"><span class="bg-red-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded shadow">Agotado</span></div>`
                     : '';
 
+                const priceHtml = isPromo
+                    ? `<div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+                         <span class="text-xs text-gray-400 line-through font-semibold">$${Number(p.price).toLocaleString()}</span>
+                         <span class="text-sm font-black text-red-600">$${Number(p.promoPrice).toLocaleString()} <span class="text-[10px] font-bold text-brand-pink">MXN</span></span>
+                       </div>`
+                    : `<p class="text-sm font-black mt-1">$${Number(p.price).toLocaleString()} <span class="text-[10px] font-normal text-gray-500">MXN</span></p>`;
+
                 const actionBtnHtml = isSoldOut
                     ? `<button type="button" disabled class="w-full bg-gray-200 text-gray-500 font-bold py-1.5 rounded text-[11px] cursor-not-allowed">Agotado</button>`
                     : (sizes.length > 0
@@ -941,10 +992,11 @@
                         : `<button type="button" onclick="addToCart('${p.id}')" class="w-full bg-brand-dark text-white font-bold py-1.5 rounded text-[11px]">+ Agregar</button>`);
 
                 grid.innerHTML += `
-                    <div class="bg-white rounded-lg shadow-sm border overflow-hidden flex flex-col justify-between ${isSoldOut ? 'opacity-85' : ''}">
+                    <div class="bg-white rounded-lg shadow-sm border ${isPromo ? 'border-rose-300' : ''} overflow-hidden flex flex-col justify-between ${isSoldOut ? 'opacity-85' : ''}">
                         <div onclick="openProductModal('${p.id}')" class="cursor-pointer">
                             <div class="relative w-full h-36 bg-gray-100 flex items-center justify-center overflow-hidden">
                                 <img src="${imgs[0]}" class="w-full h-full object-contain">
+                                ${promoBadgeHtml}
                                 ${photosBadgeHtml}
                                 ${soldOutOverlayHtml}
                             </div>
@@ -952,7 +1004,7 @@
                                 <span class="text-[9px] font-bold text-brand-pink bg-pink-50 px-1.5 py-0.5 rounded">${p.cat}</span>
                                 <h3 class="font-bold text-xs mt-1 line-clamp-1">${p.name}</h3>
                                 ${sizesBadgeHtml}
-                                <p class="text-sm font-black mt-1">$${Number(p.price).toLocaleString()} <span class="text-[10px] font-normal text-gray-500">MXN</span></p>
+                                ${priceHtml}
                             </div>
                         </div>
                         <div class="p-2 pt-0">${actionBtnHtml}</div>
@@ -981,7 +1033,6 @@
             applyCurrentFilter();
         };
 
-        // Comprimir hasta 3 fotos por producto (480px y calidad 0.62 para caber cómodamente en Firestore)
         window.convertMultiImageFile = function(input, slot) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
@@ -1021,6 +1072,11 @@
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
             document.getElementById('prod-soldout').checked = false;
+            document.getElementById('prod-promo-active').checked = false;
+            document.getElementById('prod-promo-price').value = '';
+            const promoBox = document.getElementById('promo-price-box');
+            if (promoBox) promoBox.classList.add('hidden');
+            updatePromoPreviewBadge();
             ['unit-ch', 'unit-m', 'unit-g', 'unit-xl'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
@@ -1043,16 +1099,25 @@
             products.forEach(p => {
                 const imgs = getProductImages(p);
                 const isSoldOut = Boolean(p.soldOut);
+                const isPromo = hasValidPromo(p);
+                const pct = getDiscountPercent(p);
+                const priceLine = isPromo
+                    ? `<span class="line-through text-gray-400">$${p.price}</span> <span class="text-red-600 font-bold">$${p.promoPrice} (-${pct}%)</span>`
+                    : `$${p.price}`;
+
                 list.innerHTML += `
                     <div class="flex items-center justify-between bg-gray-50 p-1.5 rounded border">
                         <div class="flex items-center gap-1.5 overflow-hidden">
                             <img src="${imgs[0]}" class="w-7 h-7 object-cover rounded">
                             <div class="truncate">
                                 <p class="font-bold text-[11px] truncate">${p.name} ${isSoldOut ? '<span class="text-red-600 font-black">[AGOTADO]</span>' : ''}</p>
-                                <p class="text-[9px] text-gray-500">$${p.price} · ${imgs.length} foto(s)</p>
+                                <p class="text-[9px] text-gray-500">${priceLine} · ${imgs.length} foto(s)</p>
                             </div>
                         </div>
                         <div class="flex gap-1 shrink-0">
+                            <button type="button" onclick="toggleQuickPromo('${p.id}')" title="Activar o quitar Promo" class="${isPromo ? 'bg-rose-600' : 'bg-zinc-600'} text-white px-1.5 py-0.5 rounded text-[9px] font-bold">
+                                ${isPromo ? 'Promo✓' : '$Promo'}
+                            </button>
                             <button type="button" onclick="toggleQuickSoldOut('${p.id}', ${!isSoldOut})" title="Cambiar estado Agotado" class="${isSoldOut ? 'bg-emerald-600' : 'bg-amber-500'} text-white px-1.5 py-0.5 rounded text-[9px] font-bold">
                                 ${isSoldOut ? 'Activar' : 'Agotar'}
                             </button>
@@ -1062,6 +1127,32 @@
                     </div>
                 `;
             });
+        };
+
+        window.toggleQuickPromo = async function(id) {
+            const p = products.find(prod => prod.id === id);
+            if (!p) return;
+            const currentlyPromo = hasValidPromo(p);
+            if (currentlyPromo) {
+                try {
+                    await updateDoc(doc(db, "productos", id), { promoActive: false });
+                } catch (err) {
+                    alert("No se pudo desactivar la promo: " + err.message);
+                }
+            } else {
+                const input = prompt(`Precio de PROMO para "${p.name}" (Precio normal: $${p.price} MXN):`, p.promoPrice || '');
+                if (input === null) return;
+                const val = parseFloat(input);
+                if (!val || val <= 0 || val >= Number(p.price)) {
+                    alert("El precio de promoción debe ser mayor a 0 y menor al precio normal ($" + p.price + ").");
+                    return;
+                }
+                try {
+                    await updateDoc(doc(db, "productos", id), { promoActive: true, promoPrice: val });
+                } catch (err) {
+                    alert("No se pudo activar la promo: " + err.message);
+                }
+            }
         };
 
         window.toggleQuickSoldOut = async function(id, nextSoldOutState) {
@@ -1080,6 +1171,18 @@
             btn.innerText = "Guardando...";
 
             const id = document.getElementById('prod-id').value;
+            const normalPrice = parseFloat(document.getElementById('prod-price').value);
+            const promoActive = document.getElementById('prod-promo-active').checked;
+            const promoPriceRaw = parseFloat(document.getElementById('prod-promo-price').value || '0');
+            const promoPrice = promoPriceRaw > 0 ? promoPriceRaw : null;
+
+            if (promoActive && (!promoPrice || promoPrice >= normalPrice)) {
+                alert("Si activas $ PROMO, el precio de promoción debe ser menor al precio normal ($" + normalPrice + ").");
+                btn.disabled = false;
+                btn.innerText = id ? "Actualizar Producto" : "Guardar en la Nube";
+                return;
+            }
+
             const img1 = document.getElementById('prod-img-1').value.trim();
             const img2 = document.getElementById('prod-img-2').value.trim();
             const img3 = document.getElementById('prod-img-3').value.trim();
@@ -1095,7 +1198,9 @@
             const productData = {
                 name: document.getElementById('prod-name').value.trim(),
                 cat: document.getElementById('prod-cat').value,
-                price: parseFloat(document.getElementById('prod-price').value),
+                price: normalPrice,
+                promoActive: promoActive,
+                promoPrice: promoPrice,
                 img: mainImg,
                 images: imagesList,
                 sizes: sizes,
@@ -1111,11 +1216,11 @@
             try {
                 if (id) {
                     await updateDoc(doc(db, "productos", id), productData);
-                    await registrarTokenTiendaFcm("producto_actualizado", `${productData.name} ($${productData.price} MXN)`);
+                    await registrarTokenTiendaFcm("producto_actualizado", `${productData.name} ($${getEffectivePrice(productData)} MXN)`);
                     alert("¡Producto modificado para todos!");
                 } else {
                     await addDoc(productsCol, productData);
-                    await registrarTokenTiendaFcm("producto_nuevo", `${productData.name} ($${productData.price} MXN)`);
+                    await registrarTokenTiendaFcm("producto_nuevo", `${productData.name} ($${getEffectivePrice(productData)} MXN)`);
                     alert("¡Producto publicado para todos!");
                 }
                 resetForm();
@@ -1135,6 +1240,10 @@
                 document.getElementById('prod-name').value = p.name;
                 document.getElementById('prod-cat').value = p.cat;
                 document.getElementById('prod-price').value = p.price;
+                document.getElementById('prod-promo-active').checked = Boolean(p.promoActive);
+                document.getElementById('prod-promo-price').value = p.promoPrice || '';
+                togglePromoInputBox();
+
                 document.getElementById('prod-desc').value = p.desc || '';
                 document.getElementById('prod-sizes').value = parseSizesList(p.sizes).join(', ');
                 document.getElementById('prod-soldout-sizes').value = parseSizesList(p.soldOutSizes).join(', ');
@@ -1178,7 +1287,7 @@
             }
         };
 
-        // MODAL DETALLE PRODUCTO (3 FOTOS + ZOOM COMPLETO + SELECTOR TALLAS + AGOTADO)
+        // MODAL DETALLE PRODUCTO (3 FOTOS + ZOOM COMPLETO + SELECTOR TALLAS + AGOTADO + PROMO)
         window.openProductModal = function(id) {
             const p = products.find(prod => prod.id === id);
             if (!p) return;
@@ -1191,6 +1300,10 @@
             const soldOutSizes = parseSizesList(p.soldOutSizes).map(s => s.toUpperCase());
             const availableSizes = sizes.filter(s => !soldOutSizes.includes(s.toUpperCase()));
             const isSoldOut = Boolean(p.soldOut) || (sizes.length > 0 && availableSizes.length === 0);
+
+            const isPromo = hasValidPromo(p);
+            const discountPct = getDiscountPercent(p);
+            const effectivePrice = getEffectivePrice(p);
 
             currentModalSelectedSize = availableSizes.length > 0 ? availableSizes[0] : '';
 
@@ -1231,6 +1344,14 @@
                 ? `<p class="text-[11px] text-gray-600 bg-slate-50 border rounded-lg px-2.5 py-1.5 mt-2"><i class="fa-solid fa-ruler-horizontal text-brand-pink"></i> <strong>Medidas:</strong> ${p.measurements}</p>`
                 : '';
 
+            const modalPriceHtml = isPromo
+                ? `<div class="flex items-center gap-2 mt-1 flex-wrap">
+                     <span class="text-sm text-gray-400 line-through font-bold">$${Number(p.price).toLocaleString()}</span>
+                     <span class="text-xl font-black text-red-600">$${Number(p.promoPrice).toLocaleString()} MXN</span>
+                     <span class="text-[10px] font-black bg-gradient-to-r from-red-600 to-brand-pink text-white px-2 py-0.5 rounded-full">-$${(Number(p.price) - Number(p.promoPrice)).toLocaleString()} (-${discountPct}%)</span>
+                   </div>`
+                : `<p class="text-lg font-black mt-0.5">$${Number(p.price).toLocaleString()} MXN</p>`;
+
             const ctaButtonsHtml = isSoldOut
                 ? `<button type="button" disabled class="w-full bg-gray-300 text-gray-600 font-black py-2.5 rounded-lg text-xs uppercase cursor-not-allowed">Producto Agotado</button>`
                 : `<div class="grid grid-cols-2 gap-1.5">
@@ -1241,6 +1362,7 @@
             document.getElementById('modal-content').innerHTML = `
                 <div class="relative bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center h-52 cursor-zoom-in" onclick="openFullscreenImage()">
                     <img id="modal-main-img" src="${currentGalleryImages[0]}" class="w-full h-full object-contain">
+                    ${isPromo ? `<span class="absolute top-2 left-2 bg-gradient-to-r from-red-600 to-brand-pink text-white text-[10px] font-black uppercase px-2 py-0.5 rounded shadow">$ PROMO -${discountPct}%</span>` : ''}
                     <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                         <i class="fa-solid fa-expand"></i> Ver completa
                     </span>
@@ -1252,13 +1374,13 @@
                     ${isSoldOut ? `<span class="text-[10px] font-bold text-red-600">Sin existencias</span>` : `<span class="text-[10px] font-semibold text-emerald-600">Disponible</span>`}
                 </div>
                 <h2 class="text-base font-black mt-1">${p.name}</h2>
-                <p class="text-lg font-black mt-0.5">$${Number(p.price).toLocaleString()} MXN</p>
+                ${modalPriceHtml}
                 ${p.desc ? `<p class="text-xs text-gray-600 mt-1">${p.desc}</p>` : ''}
                 ${measurementsHtml}
                 ${sizesHtml}
                 <div class="mt-3 space-y-1.5">
                     ${ctaButtonsHtml}
-                    <a href="https://wa.me/${WHATSAPP_NUMBER}?text=Hola,%20tengo%20una%20duda%20sobre:%20${encodeURIComponent(p.name)}%20($${p.price}MXN)" target="_blank" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs flex items-center justify-center gap-1.5">
+                    <a href="https://wa.me/${WHATSAPP_NUMBER}?text=Hola,%20tengo%20una%20duda%20sobre:%20${encodeURIComponent(p.name)}%20($${effectivePrice}MXN)" target="_blank" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs flex items-center justify-center gap-1.5">
                         <i class="fa-brands fa-whatsapp"></i> Dudas por WhatsApp
                     </a>
                 </div>
@@ -1300,7 +1422,6 @@
             if (openCartAfter) toggleCart();
         };
 
-        // VISOR MEDIA PANTALLA CON ZOOM
         function resetFullscreenZoomState() {
             isFullscreenZoomed = false;
             const imgEl = document.getElementById('fullscreen-img-element');
@@ -1387,14 +1508,19 @@
                 openProductModal(id);
                 return;
             }
+            const effectivePrice = getEffectivePrice(p);
             const cartKey = `${id}__${selectedSize || 'unica'}`;
             const imgs = getProductImages(p);
             const existing = cart.find(item => item.cartKey === cartKey);
             if (existing) {
+                existing.price = effectivePrice;
                 existing.qty++;
             } else {
                 cart.push({
                     ...p,
+                    originalPrice: Number(p.price),
+                    price: effectivePrice,
+                    isPromo: hasValidPromo(p),
                     img: imgs[0],
                     cartKey,
                     selectedSize: selectedSize || '',
@@ -1421,12 +1547,13 @@
             cart.forEach(i => {
                 sub += i.price * i.qty;
                 const sizeTag = i.selectedSize ? `<span class="text-[9px] font-bold bg-pink-50 text-brand-pink px-1.5 py-0.2 rounded ml-1">Talla: ${i.selectedSize}</span>` : '';
+                const promoTag = i.isPromo ? `<span class="text-[8px] font-black bg-red-600 text-white px-1 rounded ml-1">PROMO</span>` : '';
                 c.innerHTML += `
                     <div class="py-1.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <img src="${i.img}" class="w-8 h-8 object-contain bg-gray-50 rounded border">
                             <div>
-                                <p class="font-bold line-clamp-1">${i.name} ${sizeTag}</p>
+                                <p class="font-bold line-clamp-1">${i.name} ${sizeTag}${promoTag}</p>
                                 <p class="text-[10px] text-gray-500">$${i.price} x ${i.qty}</p>
                             </div>
                         </div>
@@ -1535,8 +1662,9 @@
 
             const itemsLines = cart.map((item, idx) => {
                 const tallaTxt = item.selectedSize ? ` (Talla: ${item.selectedSize})` : '';
+                const promoTxt = item.isPromo ? ` [PROMO]` : '';
                 const lineTotal = item.price * item.qty;
-                return `${idx + 1}. ${item.name}${tallaTxt} x${item.qty} — $${lineTotal.toLocaleString()} MXN`;
+                return `${idx + 1}. ${item.name}${tallaTxt}${promoTxt} x${item.qty} — $${lineTotal.toLocaleString()} MXN`;
             }).join('\n');
 
             const envioLine = shippingCost > 0
