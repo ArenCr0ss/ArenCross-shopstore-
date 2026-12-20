@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.arencross_shopstore.twa",
+        "sha256_cert_fingerprints": ["AB:70:1E:C3:E9:14:9D:F4:10:FF:13:28:3B:FF:52:D0:4D:2A:F5:24:A5:87:AA:DB:12:59:D2:FE:5F:FA:11:74"]
+      }
+    }]
