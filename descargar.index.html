@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descargar App | Arencross-shopstore</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f0f11" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="ArenCross" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { dark: '#0f0f11', pink: '#ec4899', pinkdark: '#db2777' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-dark text-white min-h-screen flex items-center justify-center p-4 font-sans antialiased">
+
+  <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl text-center">
+    <!-- Logo -->
+    <div class="bg-brand-pink text-white w-16 h-16 rounded-2xl flex items-center justify-center font-black text-3xl shadow-lg mx-auto mb-4">
+      A
+    </div>
+
+    <h1 class="text-xl font-black tracking-tight">
+      Arencross<span class="text-brand-pink">-shopstore</span>
+    </h1>
+    <p class="text-xs text-pink-300 font-medium mt-1">
+      <i class="fa-solid fa-location-dot"></i> CD. JUÁREZ, CHIH.
+    </p>
+
+    <p class="text-xs text-gray-300 mt-4 leading-relaxed">
+      Lleva nuestra tienda en tu celular. Compra más rápido, revisa promociones en vivo y consulta disponibilidad al instante.
+    </p>
+
+    <!-- Chips -->
+    <div class="flex flex-wrap justify-center gap-1.5 mt-4 text-[10px] font-bold">
+      <span class="bg-zinc-800 border border-zinc-700 text-gray-200 px-2.5 py-1 rounded-full">
+        <i class="fa-brands fa-android text-emerald-400"></i> Android APK
+      </span>
+      <span class="bg-zinc-800 border border-zinc-700 text-gray-200 px-2.5 py-1 rounded-full">
+        <i class="fa-brands fa-apple text-white"></i> iPhone (Safari)
+      </span>
+      <span class="bg-zinc-800 border border-zinc-700 text-gray-200 px-2.5 py-1 rounded-full">
+        <i class="fa-solid fa-bolt text-brand-pink"></i> En vivo
+      </span>
+    </div>
+
+    <!-- Botones de descarga -->
+    <div class="space-y-3 mt-6">
+      <!-- Android APK -->
+      <a href="ArenCross.apk" download="ArenCross.apk"
+         class="w-full bg-gradient-to-r from-brand-pink to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 shadow-lg text-sm transition active:scale-95">
+        <i class="fa-brands fa-android text-lg"></i>
+        <span>Descargar App para Android</span>
+      </a>
+
+      <!-- iPhone / iOS (PWA) -->
+      <button type="button" onclick="abrirGuiaIOS()"
+              class="w-full bg-white hover:bg-gray-100 text-brand-dark font-black py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 shadow text-sm transition active:scale-95">
+        <i class="fa-brands fa-apple text-lg"></i>
+        <span>Instalar en iPhone (iOS)</span>
+      </button>
+
+      <!-- Ir directo a la tienda web -->
+      <a href="/"
+         class="w-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-gray-200 font-bold py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs transition">
+        <i class="fa-solid fa-globe text-brand-pink"></i>
+        <span>Abrir tienda en el navegador</span>
+      </a>
+    </div>
+
+    <p class="text-[10px] text-gray-400 mt-5">
+      Android 7 o superior · En iPhone se instala sin descargar archivos pesados.
+    </p>
+  </div>
+
+  <!-- Modal Guía iOS (Safari) -->
+  <div id="modal-ios" onclick="if(event.target===this) cerrarGuiaIOS()"
+       class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-xs p-5 text-left shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-black text-sm text-white flex items-center gap-2">
+          <i class="fa-brands fa-apple text-base"></i> Instalar en iPhone
+        </h2>
+        <button type="button" onclick="cerrarGuiaIOS()" class="text-gray-400 hover:text-white font-bold text-base px-2">✕</button>
+      </div>
+
+      <p class="text-[11px] text-pink-300 mb-3">
+        Apple no permite instalar archivos .apk, pero puedes agregar nuestra app a tu pantalla en 3 pasos:
+      </p>
+
+      <ol class="space-y-2.5 text-xs text-gray-200">
+        <li class="flex gap-2.5 items-start bg-zinc-800/80 p-2.5 rounded-xl border border-zinc-700">
+          <span class="bg-brand-pink text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center shrink-0">1</span>
+          <span>Abre <strong>arencross-shopstore.netlify.app</strong> directamente en <strong>Safari</strong> (no desde Messenger ni WhatsApp).</span>
+        </li>
+        <li class="flex gap-2.5 items-start bg-zinc-800/80 p-2.5 rounded-xl border border-zinc-700">
+          <span class="bg-brand-pink text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center shrink-0">2</span>
+          <span>Toca el botón <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket text-sky-400"></i> (en la parte inferior de Safari).</span>
+        </li>
+        <li class="flex gap-2.5 items-start bg-zinc-800/80 p-2.5 rounded-xl border border-zinc-700">
+          <span class="bg-brand-pink text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center shrink-0">3</span>
+          <span>Elige <strong>“Agregar a pantalla de inicio”</strong> y luego toca <strong>“Agregar”</strong>.</span>
+        </li>
+      </ol>
+
+      <a href="/"
+         class="w-full mt-4 bg-brand-pink text-white font-black py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs">
+        <i class="fa-solid fa-arrow-right"></i> Ir a la tienda ahora
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function abrirGuiaIOS() {
+      const m = document.getElementById('modal-ios');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function cerrarGuiaIOS() {
+      const m = document.getElementById('modal-ios');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
